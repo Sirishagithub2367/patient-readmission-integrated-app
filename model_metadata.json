@@ -1,0 +1,25 @@
+{
+    "project": "Healthcare Patient Readmission Prediction",
+    "model": "Calibrated XGBoost",
+    "target": "Readmission within 30 days",
+    "positive_class": 1,
+    "threshold": 0.1373984333869345,
+    "validation_metrics": {
+        "precision": 0.2,
+        "recall": 0.4403153153153153,
+        "f1_score": 0.27506155469574395,
+        "pr_auc": 0.2247,
+        "brier_score": 0.10005
+    },
+    "minimum_precision_target": 0.2,
+    "feature_count": 78,
+    "input_feature_count": 19,
+    "calibration": "Sigmoid",
+    "test_set_status": "Previously reported as evaluated; not used for current threshold selection",
+    "software_versions": {
+        "python": "3.14.7",
+        "scikit_learn": "1.8.0",
+        "xgboost": "3.4.1",
+        "joblib": "1.6.0"
+    }
+}
