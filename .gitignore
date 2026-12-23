@@ -7,4 +7,5 @@ venv/
 .streamlit/secrets.toml
 .DS_Store
 *.log
-data/
+!data/
+!data/cleaned_diabetic_data.csv

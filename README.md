@@ -1,116 +1,552 @@
-# Patient Readmission Prediction and Follow-up Capacity Allocation System
+# PATIENT READMISSION PREDICTION AND FOLLOW-UP CAPACITY ALLOCATION SYSTEM
 
-## 1. Project Overview
+**A MACHINE LEARNING-BASED HEALTHCARE ANALYTICS PROJECT REPORT**
 
-The **Patient Readmission Prediction and Follow-up Capacity Allocation System** is a machine learning-based healthcare analytics application designed to estimate the risk of hospital readmission within 30 days and help prioritise encounters for post-discharge follow-up.
+Submitted in partial fulfilment of the requirements for the academic project
 
-The system combines a calibrated XGBoost classification model, explainable AI, follow-up capacity optimisation, follow-up recommendations and an interactive Streamlit dashboard.
+**Department of Artificial Intelligence and Data Science**  
+**Panimalar Engineering College**
 
-It aims to support healthcare teams in identifying higher-risk encounters and allocating limited follow-up resources more efficiently.
+**Academic Year: 2026–2027**
 
-## 2. Problem Statement
+**Submitted by**
 
-Hospital readmissions increase healthcare costs and place additional pressure on healthcare systems. Identifying encounters that may require closer post-discharge monitoring can help healthcare teams plan follow-up activities.
+- Team Lead: Sirisha A — Register Number: [Enter register number]
+- Member 1: Jeevitha — Register Number: [Enter register number]
+- Member 2: Jemima — Register Number: [Enter register number]
+- Member 3: Jaya Sri M — Register Number: [Enter register number]
 
-This project develops a machine learning system to estimate readmission risk and prioritise follow-up recommendations based on predicted probabilities and available follow-up capacity.
+**Project Guide:** [Enter guide name and designation]  
+**Department:** Artificial Intelligence and Data Science  
+**Submission Date:** 23 December 2026
 
-## 3. Project Objectives
+---
 
-- Predict the probability of hospital readmission within 30 days.
-- Classify encounters into risk categories.
-- Prioritise eligible encounters using a capacity optimisation algorithm.
-- Generate recommended follow-up actions within 48 hours.
-- Explain model predictions using SHAP.
-- Examine model performance across age groups and gender.
-- Provide an interactive dashboard using Streamlit.
+# CERTIFICATE
 
-## 4. Dataset
+This is to certify that the project report entitled **“Patient Readmission Prediction and Follow-up Capacity Allocation System”** is a record of the academic project work carried out by the above-mentioned students of the Department of Artificial Intelligence and Data Science, Panimalar Engineering College, during the academic year 2026–2027.
+
+The project has been carried out under the guidance and supervision of [Guide Name and Designation].
+
+**Project Guide:** ____________________
+
+**Head of the Department:** ____________________
+
+**Internal Examiner:** ____________________
+
+**External Examiner:** ____________________
+
+*Note: Complete this page using the college's prescribed certificate format and obtain the required signatures.*
+
+---
+
+# DECLARATION
+
+We hereby declare that the project entitled **“Patient Readmission Prediction and Follow-up Capacity Allocation System”** is an academic project carried out by our team under the guidance of [Guide Name], Department of Artificial Intelligence and Data Science, Panimalar Engineering College.
+
+We declare that the project work presented in this report is based on our implementation, analysis, testing and integration activities. All external datasets, libraries and reference materials used have been acknowledged appropriately.
+
+**Team Members:**
+
+1. Sirisha A
+2. Jeevitha
+3. Jemima
+4. Jaya Sri M
+
+**Date:** [Enter date]
+
+**Place:** Chennai
+
+**Signatures:** ____________________
+
+---
+
+# ACKNOWLEDGEMENT
+
+We express our sincere gratitude to the management of Panimalar Engineering College for providing the facilities and academic environment required to complete this project.
+
+We thank the Head of the Department of Artificial Intelligence and Data Science for the support and encouragement provided throughout the project.
+
+We extend our sincere thanks to our project guide, [Guide Name], for the guidance, suggestions and support provided during the development of this work.
+
+We also acknowledge the UCI Machine Learning Repository for providing the Diabetes 130-US Hospitals dataset used in this project.
+
+Finally, we thank our team members and everyone who contributed directly or indirectly to the successful completion of this academic project.
+
+---
+
+# ABSTRACT
+
+Hospital readmissions are an important concern in healthcare systems because they can increase healthcare expenditure, create additional pressure on hospital resources and indicate a need for improved post-discharge monitoring. Identifying encounters that may require closer follow-up can help healthcare teams plan their available resources more effectively.
+
+This project presents a machine learning-based Patient Readmission Prediction and Follow-up Capacity Allocation System. The system estimates the probability of hospital readmission within 30 days using historical hospital encounter data. It combines data preprocessing, feature engineering, a calibrated XGBoost classification model, explainable artificial intelligence, fairness evaluation, follow-up capacity optimisation and an interactive Streamlit dashboard.
+
+The project uses the Diabetes 130-US Hospitals dataset for the years 1999–2008. Following data cleaning and preparation, the working dataset contains 99,353 encounter records and 46 columns. Patient-level data partitioning is used to reduce overlap of patients across training, validation and test partitions.
+
+The selected model is a Calibrated XGBoost classifier using sigmoid calibration. A classification threshold of 0.1373984333869345 was selected using validation data with a minimum precision target of 0.20. The validation PR-AUC is 0.2247, while the subsequently performed post-hoc held-out test PR-AUC is 0.210482.
+
+The system also includes SHAP-based global and individual prediction explanations, descriptive fairness comparisons across age groups and gender, and a capacity optimisation module that ranks eligible encounters according to predicted risk. A rule-based recommendation component provides suggested post-discharge follow-up actions, including contact within 48 hours.
+
+The integrated Streamlit application presents dataset information, predictions, risk categories, follow-up allocation, recommendations, explainability and fairness evaluation outputs through an interactive interface.
+
+The developed system is an academic research prototype intended to demonstrate how machine learning and resource prioritisation techniques can support healthcare analytics. It is not intended to replace professional medical judgement or independently determine patient care decisions.
+
+**Keywords:** Hospital Readmission, Machine Learning, XGBoost, SHAP, Healthcare Analytics, Model Calibration, Capacity Optimisation, Streamlit.
+
+---
+
+# TABLE OF CONTENTS
+
+1. Introduction
+2. Problem Statement
+3. Objectives and Scope
+4. Literature and Background
+5. Dataset Description
+6. Data Preprocessing and Feature Engineering
+7. System Architecture and Methodology
+8. Model Development
+9. Model Evaluation and Results
+10. Explainable AI
+11. Fairness Evaluation
+12. Follow-up Capacity Optimisation
+13. Follow-up Recommendation System
+14. Streamlit Application and Integration
+15. Software Engineering and Testing
+16. Results and Discussion
+17. Limitations and Future Enhancements
+18. Conclusion
+19. References
+20. Appendices
+
+*Update the table of contents automatically in Microsoft Word after finalising headings and page numbers.*
+
+---
+
+# CHAPTER 1: INTRODUCTION
+
+## 1.1 Introduction
+
+Healthcare systems generate large volumes of patient and hospital encounter data. These records contain information about patient demographics, admission details, diagnoses, procedures, medication usage and discharge information.
+
+Analysing this information using machine learning can help identify patterns associated with hospital readmissions.
+
+A hospital readmission refers to a patient's return to a hospital after a previous hospital discharge. Readmissions occurring within 30 days are commonly examined as an important healthcare quality and resource-planning indicator.
+
+This project develops a machine learning-based system to estimate the probability of readmission within 30 days and prioritise eligible hospital encounters for post-discharge follow-up.
+
+The system combines predictive modelling with explainability and operational resource allocation. It provides an interactive dashboard through which users can examine predictions, understand model behaviour and review follow-up prioritisation results.
+
+## 1.2 Background
+
+Traditional approaches to identifying patients for follow-up may depend on manual review, predefined rules and healthcare professionals' experience.
+
+Machine learning provides an alternative approach by analysing historical encounter data and identifying patterns associated with a target outcome.
+
+However, a prediction alone does not solve the operational problem of limited follow-up capacity. Healthcare teams may not be able to contact every encounter identified as potentially high risk.
+
+Therefore, this project extends prediction into a resource prioritisation workflow. Predicted probabilities are used to rank eligible encounters, and a configurable capacity determines how many encounters can be selected.
+
+## 1.3 Importance of the Project
+
+The project demonstrates the application of several artificial intelligence and data science concepts:
+
+- Healthcare data preprocessing and analysis.
+- Feature engineering and transformation.
+- Supervised machine learning.
+- Probability calibration and threshold selection.
+- Explainable artificial intelligence.
+- Descriptive fairness evaluation.
+- Capacity-based resource prioritisation.
+- Interactive application development.
+
+The system is intended to demonstrate a possible decision-support workflow rather than provide validated clinical recommendations.
+
+---
+
+# CHAPTER 2: PROBLEM STATEMENT
+
+Hospital readmissions can increase healthcare costs and create additional pressure on hospital resources. Identifying encounters that may require closer post-discharge monitoring is therefore an important analytical task.
+
+The main challenge addressed in this project is to estimate readmission risk from historical hospital encounter information and use those predictions to prioritise follow-up activities under limited resource availability.
+
+The project addresses the following problems:
+
+1. Identifying patterns associated with readmission within 30 days.
+2. Preparing historical hospital encounter data for machine learning.
+3. Developing a predictive classification model.
+4. Selecting an appropriate probability threshold using validation data.
+5. Explaining model predictions.
+6. Examining model performance across demographic subgroups.
+7. Prioritising eligible encounters according to available follow-up capacity.
+8. Presenting results through an interactive dashboard.
+
+---
+
+# CHAPTER 3: OBJECTIVES AND SCOPE
+
+## 3.1 Project Objectives
+
+The main objectives are:
+
+- To analyse historical hospital encounter data.
+- To clean and preprocess the dataset.
+- To engineer meaningful features for prediction.
+- To develop a machine learning model for 30-day readmission prediction.
+- To calibrate predicted probabilities.
+- To select a classification threshold using validation results.
+- To evaluate model performance using multiple classification metrics.
+- To explain model predictions using SHAP.
+- To compare model performance across age groups and gender.
+- To prioritise eligible encounters according to follow-up capacity.
+- To generate rule-based follow-up recommendations.
+- To integrate the developed modules into a Streamlit application.
+
+## 3.2 Project Scope
+
+The project focuses on historical hospital encounter data and retrospective prediction.
+
+The implemented system includes:
+
+- Data cleaning and preprocessing.
+- Feature engineering.
+- Predictive modelling.
+- Probability calibration.
+- Threshold-based classification.
+- Explainability.
+- Descriptive fairness evaluation.
+- Follow-up capacity allocation.
+- Rule-based recommendation generation.
+- Interactive dashboard development.
+
+The project does not include live hospital integration, real-time electronic health record access, clinical intervention or prospective validation.
+
+---
+
+# CHAPTER 4: LITERATURE AND BACKGROUND
+
+## 4.1 Healthcare Readmission Prediction
+
+Hospital readmission prediction is an important application of healthcare analytics. Historical patient and encounter records can be analysed to identify factors associated with subsequent hospital utilisation.
+
+Machine learning classification techniques can identify patterns from multiple variables simultaneously. Their usefulness depends on the quality of the dataset, preprocessing, feature selection, evaluation methodology and appropriate interpretation.
+
+## 4.2 Machine Learning in Healthcare
+
+Supervised machine learning uses labelled historical data to learn relationships between input variables and a target outcome.
+
+In this project, the model uses hospital encounter features to estimate the probability of the readmission outcome.
+
+## 4.3 Gradient Boosting
+
+Gradient boosting is an ensemble learning technique that builds a sequence of decision trees. Each subsequent learner improves the model by learning from errors made by earlier learners.
+
+XGBoost is an implementation of gradient-boosted decision trees that supports efficient training and several regularisation options.
+
+## 4.4 Probability Calibration
+
+A classification model may produce probability estimates that do not accurately reflect observed outcome frequencies.
+
+Calibration methods can improve the correspondence between predicted probabilities and observed outcomes.
+
+This project uses sigmoid calibration with the selected XGBoost classifier.
+
+## 4.5 Explainable Artificial Intelligence
+
+Explainable AI techniques help users understand how model predictions are influenced by input features.
+
+SHAP is based on Shapley values and can be used to explain feature contributions at both global and individual prediction levels.
+
+## 4.6 Resource Prioritisation
+
+Predictive models can support resource allocation by ranking eligible cases according to predicted risk.
+
+In this project, a capacity optimisation module selects the highest-ranked eligible encounters up to a configurable capacity.
+
+---
+
+# CHAPTER 5: DATASET DESCRIPTION
+
+## 5.1 Dataset Source
 
 **Dataset:** Diabetes 130-US Hospitals for Years 1999–2008.
 
 **Source:** UCI Machine Learning Repository.
 
-The project uses a cleaned dataset containing approximately 99,353 hospital encounter records and 46 columns.
+**DOI:** https://doi.org/10.24432/C5230J
 
-Dataset preparation includes:
+The dataset contains historical hospital encounter information related to diabetic patients across multiple US hospitals.
+
+It includes demographic information, admission details, diagnosis codes, procedures, medication information and readmission outcomes.
+
+## 5.2 Dataset Dimensions
+
+| Description | Value |
+|---|---:|
+| Original records | 101,766 |
+| Original columns | 50 |
+| Cleaned records | 99,353 |
+| Cleaned columns | 46 |
+| Removed records | 2,413 |
+
+The working dataset contains 99,353 records and 46 columns after the documented cleaning process.
+
+## 5.3 Target Variable
+
+The target variable represents the readmission outcome.
+
+The original outcome categories are:
+
+- NO: No readmission within the defined target categories.
+- >30: Readmission after 30 days.
+- <30: Readmission within 30 days.
+
+For this project, the prediction target focuses on readmission within 30 days.
+
+The target distribution in the cleaned dataset is:
+
+| Target Category | Records | Percentage |
+|---|---:|---:|
+| NO | 52,537 | 52.88% |
+| >30 | 35,502 | 35.73% |
+| <30 | 11,314 | 11.39% |
+| Total | 99,353 | 100% |
+
+## 5.4 Data Quality Considerations
+
+The dataset contains categorical and numerical variables, missing values and fields requiring preprocessing.
+
+Data preparation includes handling missing information, removing unsuitable records and transforming the available features into a format suitable for machine learning.
+
+---
+
+# CHAPTER 6: DATA PREPROCESSING AND FEATURE ENGINEERING
+
+## 6.1 Data Cleaning
+
+The initial dataset contained 101,766 records and 50 columns.
+
+A cleaning process was performed to prepare the dataset for modelling.
+
+The documented cleaning activities include:
+
+- Removing records associated with selected deceased or hospice discharge dispositions.
+- Removing unnecessary columns.
 - Handling missing values.
-- Removing unnecessary information.
-- Encoding categorical variables.
-- Feature engineering.
-- Preparing model-ready features.
-- Splitting data at patient level into training, validation and test partitions.
+- Checking duplicate records.
+- Preparing categorical and numerical variables.
+- Creating the final cleaned dataset.
 
-The dataset is not included in this public repository. Users must obtain the dataset separately and prepare the cleaned file according to the project preprocessing pipeline.
+A total of 2,413 records associated with the selected discharge disposition IDs 11, 13 and 14 were removed.
 
-## 5. Technologies Used
+The cleaned dataset contains 99,353 records and 46 columns.
 
-| Category | Technologies |
-|---|---|
-| Programming | Python |
-| Data processing | Pandas, NumPy |
-| Machine Learning | Scikit-learn, XGBoost |
-| Model calibration | Sigmoid calibration |
-| Explainable AI | SHAP |
-| Visualisation | Matplotlib, Seaborn |
-| Dashboard | Streamlit |
-| Testing | Pytest |
-| Version control | Git, GitHub |
+## 6.2 Removed Columns
 
-## 6. System Modules
+The following columns were excluded during the documented preparation process:
 
-### Module 1: Data Preprocessing
-- Data cleaning and transformation.
-- Missing-value handling.
-- Feature engineering.
-- Model input preparation.
+- weight
+- max_glu_serum
+- payer_code
+- medical_specialty
 
-### Module 2: Readmission Prediction
-- Calibrated XGBoost model.
-- Readmission probability estimation.
-- Threshold-based prioritisation.
-- Risk category assignment.
+These fields were excluded as part of the project's data preparation decisions.
 
-### Module 3: Follow-up Capacity Optimisation
-- Ranks eligible encounters by predicted risk.
-- Selects encounters according to available follow-up capacity.
-- Separates selected and waiting encounters.
+## 6.3 Feature Engineering
 
-### Module 4: Follow-up Recommendation System
-- Generates follow-up recommendations.
-- Recommends contact within 48 hours.
-- Includes medication review and appointment recommendations.
-- Provides care-team instructions.
+Feature engineering was performed to derive additional information from the existing encounter variables.
 
-### Module 5: Explainable AI
-- Global feature importance.
-- Individual prediction explanations.
-- SHAP-based interpretation.
+The engineered features include:
 
-### Module 6: Fairness Evaluation
-- Examines prediction patterns across age groups.
-- Examines prediction patterns across gender.
-- Provides comparative evaluation outputs.
+1. total_visits
+2. total_procedures
+3. medication_changed
+4. diabetes_medication
+5. age_group
+6. diag_1_group
+7. diag_2_group
+8. diag_3_group
+9. a1c_tested
+10. lab_test_flag
 
-### Module 7: Interactive Dashboard
-- Dataset overview.
-- Prediction summary.
-- Risk distribution.
-- Follow-up allocation.
-- Recommendation results.
-- Model explainability.
-- Fairness evaluation.
+These features represent encounter utilisation, medication-related information, age grouping, diagnosis groupings and laboratory-related indicators.
 
-## 7. Model Development and Performance
+## 6.4 Data Splitting
 
-The final selected model is a **Calibrated XGBoost classifier** using sigmoid calibration.
+To reduce the possibility of patient overlap between the training, validation and test partitions, the project uses patient-level splitting based on the patient identifier.
 
-The classification threshold was selected using validation data, with a minimum precision target of 0.20.
+The intended partition proportions are:
 
-**Selected classification threshold:** `0.1373984333869345`
+| Partition | Percentage |
+|---|---:|
+| Training | 70% |
+| Validation | 15% |
+| Test | 15% |
 
-### 7.1 Validation Results
+The split was created using a fixed random state of 42.
 
-| Metric | Validation Result |
+Patient identifiers were checked to ensure that the training, validation and test partitions did not overlap.
+
+## 6.5 Preprocessing Pipeline
+
+The preprocessing pipeline handles numerical and categorical variables separately.
+
+**Numerical preprocessing:**
+
+- Missing-value imputation using the median.
+- Feature scaling using StandardScaler.
+
+**Categorical preprocessing:**
+
+- Missing-value imputation using the most frequent value.
+- One-hot encoding.
+
+A ColumnTransformer and Pipeline structure were used to combine the preprocessing operations.
+
+The preprocessing pipeline was fitted using training data and applied to the validation and test partitions.
+
+## 6.6 Model Input Transformation
+
+| Description | Number |
+|---|---:|
+| Raw model input features | 19 |
+| Transformed features | 78 |
+
+The final preprocessing pipeline converts the 19 required raw input features into 78 transformed model features.
+
+The fitted preprocessing pipeline was saved for reuse during prediction and application integration.
+
+---
+
+# CHAPTER 7: SYSTEM ARCHITECTURE AND METHODOLOGY
+
+## 7.1 System Architecture
+
+The system follows a modular workflow consisting of data preparation, prediction, explanation, prioritisation, recommendation generation and dashboard presentation.
+
+**Overall system flow:**
+
+1. Historical hospital encounter dataset.
+2. Data cleaning and feature engineering.
+3. Preprocessing pipeline.
+4. Calibrated XGBoost model.
+5. Readmission probability prediction.
+6. Threshold-based eligibility.
+7. Risk ranking and capacity allocation.
+8. Follow-up recommendation generation.
+9. SHAP and fairness analysis.
+10. Streamlit dashboard.
+
+**Insert Figure 7.1: Overall System Architecture Diagram**
+
+## 7.2 System Modules
+
+The system consists of the following modules:
+
+**Module 1: Data Preprocessing**
+
+Handles cleaning, transformation, missing-value handling and feature engineering.
+
+**Module 2: Readmission Prediction**
+
+Loads the saved preprocessing pipeline and calibrated XGBoost model to generate readmission probabilities.
+
+**Module 3: Risk Classification**
+
+Uses the selected classification threshold to identify eligible encounters.
+
+**Module 4: Capacity Optimisation**
+
+Ranks eligible encounters and selects them according to available follow-up capacity.
+
+**Module 5: Follow-up Recommendations**
+
+Generates rule-based recommendations for prioritised encounters.
+
+**Module 6: Explainability and Fairness**
+
+Provides SHAP explanations and subgroup performance comparisons.
+
+**Module 7: Interactive Dashboard**
+
+Displays dataset information, predictions, allocation results, recommendations and evaluation outputs.
+
+---
+
+# CHAPTER 8: MODEL DEVELOPMENT
+
+## 8.1 Candidate Models
+
+The modelling work considered different classification approaches, including:
+
+- Logistic Regression.
+- Random Forest Classifier.
+- XGBoost Classifier.
+
+The final selected approach was Calibrated XGBoost.
+
+*Note: Insert candidate model comparison results only if the corresponding measured results are available in the modelling evidence. Do not add estimated or invented scores.*
+
+## 8.2 Selected Model
+
+The final model is a **Calibrated XGBoost classifier**.
+
+XGBoost was selected as the final modelling approach in the completed project.
+
+The saved model bundle contains:
+
+- Preprocessing pipeline.
+- Trained model.
+- Classification threshold.
+- Model name.
+- Feature names.
+
+## 8.3 Model Calibration
+
+Sigmoid calibration was used to calibrate the predicted probabilities.
+
+Calibration was performed using the modelling workflow with three-fold cross-validation.
+
+The purpose of calibration is to improve the reliability of the model's probability estimates.
+
+## 8.4 Classification Threshold Selection
+
+The classification threshold was selected using validation data.
+
+A minimum precision target of 0.20 was used during threshold selection, with recall maximised among qualifying thresholds.
+
+**Selected threshold:**
+
+0.1373984333869345
+
+This threshold corresponds to approximately 13.74%.
+
+The threshold is used for binary prioritisation and is distinct from the dashboard's descriptive risk categories.
+
+---
+
+# CHAPTER 9: MODEL EVALUATION AND RESULTS
+
+## 9.1 Evaluation Metrics
+
+The project uses multiple evaluation metrics to examine model performance.
+
+**Precision:** Measures the proportion of predicted positive cases that are actually positive.
+
+**Recall:** Measures the proportion of actual positive cases correctly identified.
+
+**F1-score:** Represents the harmonic mean of precision and recall.
+
+**PR-AUC:** Measures performance across precision-recall thresholds.
+
+**ROC-AUC:** Measures the model's ability to distinguish between positive and negative classes across thresholds.
+
+**Brier Score:** Measures the mean squared difference between predicted probabilities and actual binary outcomes. Lower values indicate better probabilistic accuracy.
+
+## 9.2 Validation Results
+
+The validation partition was used for model selection and threshold selection.
+
+| Metric | Result |
 |---|---:|
 | Precision | 0.2000 |
 | Recall | 0.440315 |
@@ -119,20 +555,30 @@ The classification threshold was selected using validation data, with a minimum 
 | ROC-AUC | 0.6562 |
 | Brier Score | 0.10005 |
 
-**Validation confusion matrix**
+## 9.3 Validation Confusion Matrix
 
 | | Predicted Negative | Predicted Positive |
 |---|---:|---:|
 | Actual Negative | 10,135 | 3,128 |
 | Actual Positive | 994 | 782 |
 
-The model identified 782 of the 1,776 actual positive cases in the validation partition.
+The model correctly identified 782 of the 1,776 actual positive cases in the validation partition.
 
-### 7.2 Held-out Test Partition Results
+The confusion matrix also shows that some negative cases were classified as positive and some positive cases were missed.
 
-A post-hoc evaluation was performed using the saved model and held-out test features and labels. The model was not retrained and the validation-selected threshold was not adjusted during this evaluation.
+**Insert Figure 9.1: Validation Confusion Matrix**
 
-| Metric | Test Result |
+**Insert Figure 9.2: Precision-Recall Curve**
+
+**Insert Figure 9.3: Calibration Curves**
+
+## 9.4 Held-out Test Partition Results
+
+A subsequent post-hoc evaluation was performed using the saved model and held-out test features and labels.
+
+The model was not retrained during this evaluation, and the threshold selected using validation data was not adjusted.
+
+| Metric | Result |
 |---|---:|
 | Precision | 0.189262 |
 | Recall | 0.412763 |
@@ -141,157 +587,91 @@ A post-hoc evaluation was performed using the saved model and held-out test feat
 | ROC-AUC | 0.642549 |
 | Brier Score | 0.098309 |
 
-**Test confusion matrix**
+## 9.5 Test Confusion Matrix
 
 | | Predicted Negative | Predicted Positive |
 |---|---:|---:|
 | Actual Negative | 10,134 | 3,020 |
 | Actual Positive | 1,003 | 705 |
 
-The model identified 705 of the 1,708 actual positive cases in the test partition.
+The model correctly identified 705 of the 1,708 actual positive cases in the test partition.
 
-### 7.3 Evaluation Notes
+## 9.6 Evaluation Interpretation
 
-- Validation results were used for model selection and threshold selection.
-- The held-out test evaluation was performed subsequently using the exported model bundle.
-- No retraining or threshold adjustment was performed during this test evaluation.
-- A separate functional evaluation by the team used the full cleaned dataset for predictions and subgroup analysis. Therefore, the held-out test results should be interpreted as a post-hoc evaluation, not as evidence that the test partition was never examined.
-- The test results show a precision of approximately 18.9% and recall of approximately 41.3%. Further improvement and external validation are needed.
+The validation and post-hoc test results indicate that the model identifies a portion of encounters that experienced readmission within 30 days.
 
-## 8. Follow-up Capacity Allocation
+The test precision is approximately 18.9%, and recall is approximately 41.3%.
 
-The capacity optimisation module prioritises eligible encounters based on predicted readmission probability.
+The results also show that the model produces false-positive and false-negative predictions.
 
-The module:
-1. Identifies encounters exceeding the selected classification threshold.
-2. Ranks eligible encounters by predicted probability.
-3. Selects encounters according to available follow-up capacity.
-4. Separates selected encounters from those waiting for allocation.
-5. Generates follow-up recommendations for prioritised encounters.
+Further improvements in predictive performance, calibration and generalisation are necessary before any practical clinical application.
 
-The capacity is configurable, allowing the user to examine allocation under different resource constraints.
+## 9.7 Evaluation Methodology Caveat
 
-## 9. Project Workflow
+The validation partition was used for model selection and threshold selection.
 
-1. Load the cleaned hospital encounter dataset.
-2. Preprocess and transform the input features.
-3. Generate readmission probabilities.
-4. Assign risk categories.
-5. Identify encounters exceeding the model threshold.
-6. Rank eligible encounters.
-7. Allocate available follow-up capacity.
-8. Generate follow-up recommendations.
-9. Display results through the Streamlit dashboard.
-10. Interpret predictions using SHAP and fairness evaluation.
+The saved model was subsequently evaluated using the held-out test partition without retraining or changing the selected threshold.
 
-## 10. Repository Structure
+However, a separate functional evaluation by the team used the full cleaned dataset for predictions and subgroup analysis. This included records from the held-out test partition.
 
-```text
-Deployment_App/
-│
-├── app.py
-├── capacity_optimizer.py
-├── followup_recommendations.py
-├── final_model.joblib
-├── model_metadata.json
-├── requirements.txt
-├── README.md
-├── .gitignore
-│
-└── data/
-    └── cleaned_diabetic_data.csv  (not included)
-```
+Therefore, the held-out test evaluation must be interpreted as a post-hoc evaluation rather than evidence that the test partition remained completely untouched throughout the project.
 
-## 11. Installation and Execution
-
-### Step 1: Clone the repository
-
-```bash
-git clone https://github.com/Sirishagithub2367/patient-readmission-integrated-app.git
-```
-
-### Step 2: Navigate to the project directory
-
-```bash
-cd patient-readmission-integrated-app
-```
-
-### Step 3: Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### Step 4: Prepare the dataset
-
-Place the cleaned dataset at:
-
-```text
-data/cleaned_diabetic_data.csv
-```
-
-The dataset must match the expected input schema used by the application.
-
-### Step 5: Run the application
-
-```bash
-streamlit run app.py
-```
-
-The application will open in your browser.
-
-## 12. Testing and Engineering
-
-The project includes testing and integration work covering:
-
-- Model loading and prediction.
-- Preprocessing and end-to-end model execution.
-- Capacity allocation under different conditions.
-- Zero-capacity and capacity-exceeds-eligible scenarios.
-- No eligible encounters.
-- Duplicate encounter identifiers.
-- Invalid probability inputs.
-- Follow-up recommendation generation.
-- Integration of model outputs with the Streamlit application.
-
-The held-out test evaluation results are documented separately in `Output/heldout_test_evaluation.txt` in the project working files.
-
-## 13. Limitations
-
-- Predictions are generated from retrospective hospital encounter data.
-- The system operates at the encounter level and does not represent a live list of unique patients.
-- Model performance depends on the dataset and preprocessing pipeline.
-- The selected threshold produces false-positive predictions and requires further evaluation for practical use.
-- Follow-up recommendations are rule-based suggestions, not personalised clinical treatment plans.
-- Fairness comparisons do not establish the absence of bias.
-- The held-out test evaluation is post-hoc and should be interpreted with that limitation.
-- The model requires further external validation before any real-world clinical application.
-
-## 14. Disclaimer
-
-This project is an academic machine learning prototype developed for educational and research purposes.
-
-It is not a medical device and must not be used as a substitute for professional medical judgement or independently determine patient care decisions.
-
-## 15. Future Enhancements
-
-- Integration with real-time hospital information systems.
-- External validation using additional hospital datasets.
-- Improved model performance and calibration.
-- Advanced fairness and bias evaluation.
-- Secure deployment with authorised healthcare data access.
-- Integration with healthcare follow-up management workflows.
-
-## 16. Project Repository
-
-GitHub: https://github.com/Sirishagithub2367/patient-readmission-integrated-app
+This limitation is explicitly acknowledged to maintain transparency in the evaluation process.
 
 ---
 
-**Project:** Patient Readmission Prediction and Follow-up Capacity Allocation System
+# CHAPTER 10: EXPLAINABLE ARTIFICIAL INTELLIGENCE
 
-**Application:** Python and Streamlit
+## 10.1 Introduction to SHAP
 
-**Model:** Calibrated XGBoost
+SHAP stands for SHapley Additive exPlanations.
 
-**Purpose:** Readmission risk prediction and follow-up prioritisation
+It is an explainable AI technique based on Shapley values that estimates the contribution of individual features to model predictions.
+
+SHAP helps users examine which features influence the model's output.
+
+## 10.2 Global Explainability
+
+Global explainability examines feature contributions across a collection of predictions.
+
+The project includes a global feature importance visualisation to show which features contribute most strongly to the model's predictions.
+
+**Insert Figure 10.1: SHAP Global Feature Importance Plot**
+
+## 10.3 Individual Explainability
+
+Individual explainability examines the contribution of features to a specific prediction.
+
+The application includes individual SHAP visualisations to help users understand the factors contributing to a particular model output.
+
+**Insert Figure 10.2: Individual SHAP Explanation for a Sample Encounter**
+
+**Insert Figure 10.3: Additional Individual SHAP Explanation**
+
+## 10.4 Importance of Explainability
+
+Explainability supports:
+
+- Understanding model behaviour.
+- Examining feature contributions.
+- Identifying influential input variables.
+- Communicating model outputs more transparently.
+- Supporting further model investigation.
+
+SHAP explanations describe model behaviour and should not be interpreted as proof of causation or clinical justification.
+
+---
+
+# CHAPTER 11: FAIRNESS EVALUATION
+
+## 11.1 Introduction
+
+Machine learning systems used in healthcare analytics should be examined for differences in prediction behaviour across demographic groups.
+
+This project includes descriptive subgroup comparisons across age groups and gender.
+
+## 11.2 Age Group Evaluation
+
+The project examines model evaluation metrics across different age groups.
+
+The analysis includes comparative metrics such
