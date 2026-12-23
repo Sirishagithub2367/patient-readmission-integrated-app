@@ -2,15 +2,15 @@
 
 ## 1. Project Overview
 
-The **Patient Readmission Prediction and Follow-up Capacity Allocation System** is a machine learning-based healthcare analytics application designed to predict the risk of hospital readmission within 30 days and help prioritise patients for post-discharge follow-up.
+The **Patient Readmission Prediction and Follow-up Capacity Allocation System** is a machine learning-based healthcare analytics application designed to estimate the risk of hospital readmission within 30 days and help prioritise encounters for post-discharge follow-up.
 
-The system combines a calibrated XGBoost classification model, explainable AI, follow-up capacity optimisation, and a Streamlit dashboard.
+The system combines a calibrated XGBoost classification model, explainable AI, follow-up capacity optimisation, follow-up recommendations and an interactive Streamlit dashboard.
 
 It aims to support healthcare teams in identifying higher-risk encounters and allocating limited follow-up resources more efficiently.
 
 ## 2. Problem Statement
 
-Hospital readmissions increase healthcare costs and place additional pressure on healthcare systems. Identifying patients who may require closer post-discharge monitoring can help healthcare teams plan follow-up activities.
+Hospital readmissions increase healthcare costs and place additional pressure on healthcare systems. Identifying encounters that may require closer post-discharge monitoring can help healthcare teams plan follow-up activities.
 
 This project develops a machine learning system to estimate readmission risk and prioritise follow-up recommendations based on predicted probabilities and available follow-up capacity.
 
@@ -32,13 +32,13 @@ This project develops a machine learning system to estimate readmission risk and
 
 The project uses a cleaned dataset containing approximately 99,353 hospital encounter records and 46 columns.
 
-Dataset preprocessing includes:
+Dataset preparation includes:
 - Handling missing values.
 - Removing unnecessary information.
 - Encoding categorical variables.
 - Feature engineering.
 - Preparing model-ready features.
-- Splitting data for model development and evaluation.
+- Splitting data at patient level into training, validation and test partitions.
 
 The dataset is not included in this public repository. Users must obtain the dataset separately and prepare the cleaned file according to the project preprocessing pipeline.
 
@@ -100,22 +100,78 @@ The dataset is not included in this public repository. Users must obtain the dat
 - Model explainability.
 - Fairness evaluation.
 
-## 7. Model Performance
+## 7. Model Development and Performance
 
-The final model developed by the modelling module is a calibrated XGBoost classifier.
+The final selected model is a **Calibrated XGBoost classifier** using sigmoid calibration.
 
-| Metric | Value |
+The classification threshold was selected using validation data, with a minimum precision target of 0.20.
+
+**Selected classification threshold:** `0.1373984333869345`
+
+### 7.1 Validation Results
+
+| Metric | Validation Result |
 |---|---:|
 | Precision | 0.2000 |
-| Recall | 0.4403 |
-| F1-score | 0.2751 |
+| Recall | 0.440315 |
+| F1-score | 0.275062 |
 | PR-AUC | 0.2247 |
+| ROC-AUC | 0.6562 |
 | Brier Score | 0.10005 |
-| Classification Threshold | 0.137398 |
 
-These values are the recorded evaluation results from the project model.
+**Validation confusion matrix**
 
-## 8. Project Workflow
+| | Predicted Negative | Predicted Positive |
+|---|---:|---:|
+| Actual Negative | 10,135 | 3,128 |
+| Actual Positive | 994 | 782 |
+
+The model identified 782 of the 1,776 actual positive cases in the validation partition.
+
+### 7.2 Held-out Test Partition Results
+
+A post-hoc evaluation was performed using the saved model and held-out test features and labels. The model was not retrained and the validation-selected threshold was not adjusted during this evaluation.
+
+| Metric | Test Result |
+|---|---:|
+| Precision | 0.189262 |
+| Recall | 0.412763 |
+| F1-score | 0.259525 |
+| PR-AUC | 0.210482 |
+| ROC-AUC | 0.642549 |
+| Brier Score | 0.098309 |
+
+**Test confusion matrix**
+
+| | Predicted Negative | Predicted Positive |
+|---|---:|---:|
+| Actual Negative | 10,134 | 3,020 |
+| Actual Positive | 1,003 | 705 |
+
+The model identified 705 of the 1,708 actual positive cases in the test partition.
+
+### 7.3 Evaluation Notes
+
+- Validation results were used for model selection and threshold selection.
+- The held-out test evaluation was performed subsequently using the exported model bundle.
+- No retraining or threshold adjustment was performed during this test evaluation.
+- A separate functional evaluation by the team used the full cleaned dataset for predictions and subgroup analysis. Therefore, the held-out test results should be interpreted as a post-hoc evaluation, not as evidence that the test partition was never examined.
+- The test results show a precision of approximately 18.9% and recall of approximately 41.3%. Further improvement and external validation are needed.
+
+## 8. Follow-up Capacity Allocation
+
+The capacity optimisation module prioritises eligible encounters based on predicted readmission probability.
+
+The module:
+1. Identifies encounters exceeding the selected classification threshold.
+2. Ranks eligible encounters by predicted probability.
+3. Selects encounters according to available follow-up capacity.
+4. Separates selected encounters from those waiting for allocation.
+5. Generates follow-up recommendations for prioritised encounters.
+
+The capacity is configurable, allowing the user to examine allocation under different resource constraints.
+
+## 9. Project Workflow
 
 1. Load the cleaned hospital encounter dataset.
 2. Preprocess and transform the input features.
@@ -128,7 +184,7 @@ These values are the recorded evaluation results from the project model.
 9. Display results through the Streamlit dashboard.
 10. Interpret predictions using SHAP and fairness evaluation.
 
-## 9. Repository Structure
+## 10. Repository Structure
 
 ```text
 Deployment_App/
@@ -146,7 +202,7 @@ Deployment_App/
     └── cleaned_diabetic_data.csv  (not included)
 ```
 
-## 10. Installation and Execution
+## 11. Installation and Execution
 
 ### Step 1: Clone the repository
 
@@ -184,22 +240,40 @@ streamlit run app.py
 
 The application will open in your browser.
 
-## 11. Limitations
+## 12. Testing and Engineering
+
+The project includes testing and integration work covering:
+
+- Model loading and prediction.
+- Preprocessing and end-to-end model execution.
+- Capacity allocation under different conditions.
+- Zero-capacity and capacity-exceeds-eligible scenarios.
+- No eligible encounters.
+- Duplicate encounter identifiers.
+- Invalid probability inputs.
+- Follow-up recommendation generation.
+- Integration of model outputs with the Streamlit application.
+
+The held-out test evaluation results are documented separately in `Output/heldout_test_evaluation.txt` in the project working files.
+
+## 13. Limitations
 
 - Predictions are generated from retrospective hospital encounter data.
 - The system operates at the encounter level and does not represent a live list of unique patients.
 - Model performance depends on the dataset and preprocessing pipeline.
+- The selected threshold produces false-positive predictions and requires further evaluation for practical use.
 - Follow-up recommendations are rule-based suggestions, not personalised clinical treatment plans.
 - Fairness comparisons do not establish the absence of bias.
+- The held-out test evaluation is post-hoc and should be interpreted with that limitation.
 - The model requires further external validation before any real-world clinical application.
 
-## 12. Disclaimer
+## 14. Disclaimer
 
 This project is an academic machine learning prototype developed for educational and research purposes.
 
 It is not a medical device and must not be used as a substitute for professional medical judgement or independently determine patient care decisions.
 
-## 13. Future Enhancements
+## 15. Future Enhancements
 
 - Integration with real-time hospital information systems.
 - External validation using additional hospital datasets.
@@ -208,7 +282,7 @@ It is not a medical device and must not be used as a substitute for professional
 - Secure deployment with authorised healthcare data access.
 - Integration with healthcare follow-up management workflows.
 
-## 14. Project Repository
+## 16. Project Repository
 
 GitHub: https://github.com/Sirishagithub2367/patient-readmission-integrated-app
 
